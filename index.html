@@ -373,7 +373,7 @@ function update(dt){
   tryMove(P,dx,dy,.25);P.spd=Math.min(1,l);P.bob+=dt*P.spd*9;
   P.fireCd=Math.max(0,P.fireCd-dt);P.kick=Math.max(0,P.kick-dt*7);P.flash=Math.max(0,P.flash-dt);P.shake=Math.max(0,(P.shake||0)-dt);
   if(P.reload>0){P.reload-=dt;if(P.reload<=0){P.reload=0;P.ammo=P.mag;updHUD()}}
-  if(IN.fire||IN.fireBtn>0||k.Space)fire();
+  if(IN.fire||IN.fireBtn>0||IN.pend||k.Space){IN.pend=false;fire()}
   if(IN.rel||k.KeyR){IN.rel=false;reload()}
   // enemies
   flowT-=dt;if(flowT<=0){flow=buildFlow();flowT=.4}
@@ -500,7 +500,7 @@ let joyId=null,joyO=null,lookId=null,lookP=null;
 function onDown(e){
   if(state!=='play')return;
   audioInit();
-  if(!TOUCH){if(document.pointerLockElement!==cv){tryLock()}else{IN.fire=true}return}
+  if(!TOUCH){if(document.pointerLockElement!==cv){tryLock()}else{IN.fire=true;IN.pend=true}return}
   const x=e.clientX,y=e.clientY;
   if(x<innerWidth/2){
     if(joyId!==null)return;joyId=e.pointerId;joyO={x,y};
@@ -533,8 +533,8 @@ window.addEventListener('keyup',e=>{IN.keys[e.code]=false});
 function holdBtn(id,onD,onU){const b=$(id);
   b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();audioInit();b.classList.add('on');onD(e.pointerId);try{b.setPointerCapture(e.pointerId)}catch(_){}});
   const u=e=>{b.classList.remove('on');onU(e.pointerId)};b.addEventListener('pointerup',u);b.addEventListener('pointercancel',u);}
-holdBtn('bFire',()=>IN.fireBtn++,()=>IN.fireBtn=Math.max(0,IN.fireBtn-1));
-holdBtn('bFire2',()=>IN.fireBtn++,()=>IN.fireBtn=Math.max(0,IN.fireBtn-1));
+holdBtn('bFire',()=>{IN.fireBtn++;IN.pend=true},()=>IN.fireBtn=Math.max(0,IN.fireBtn-1));
+holdBtn('bFire2',()=>{IN.fireBtn++;IN.pend=true},()=>IN.fireBtn=Math.max(0,IN.fireBtn-1));
 holdBtn('bRel',()=>IN.rel=true,()=>{});
 document.addEventListener('contextmenu',e=>e.preventDefault());
 document.addEventListener('visibilitychange',()=>{IN.fire=false;IN.fireBtn=0});
